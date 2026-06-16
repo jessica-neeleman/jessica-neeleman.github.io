@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jessica's Travel Map</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background-color: #1a1008;
+      color: #f5ede0;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 2.5rem 1rem 1rem;
+    }
+
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      color: #C9A96E;
+      font-weight: normal;
+      letter-spacing: 0.05em;
+    }
+
+    header p {
+      font-size: 1rem;
+      color: #c4a882;
+      margin-top: 0.5rem;
+      font-style: italic;
+    }
+
+    .counter {
+      display: inline-block;
+      margin-top: 0.75rem;
+      background: #C9A96E22;
+      border: 1px solid #C9A96E55;
+      color: #C9A96E;
+      padding: 0.3rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 0.75rem;
+      color: #c4a882;
+      font-size: 0.8rem;
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .back-link:hover { opacity: 1; }
+
+    /* MAP CONTAINER */
+    .map-wrap {
+      position: relative;
+      max-width: 1100px;
+      margin: 1.5rem auto 0;
+      padding: 0 1rem;
+    }
+
+    .map-wrap svg {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 4px 24px #00000088);
+    }
+
+    /* PIN STYLES */
+    .pin {
+      cursor: pointer;
+      transition: transform 0.2s;
+      transform-origin: center;
+    }
+
+    .pin:hover { transform: scale(1.3); }
+    .pin.visited .pin-dot { fill: #C9A96E; }
+    .pin .pin-dot { fill: #C9A96E; }
+    .pin .pin-ring { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0.6; }
+    .pin .pin-pulse {
+      fill: #C9A96E;
+      opacity: 0;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.6; r: 6; }
+      100% { opacity: 0; r: 18; }
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #2a1a0a;
+      border: 1px solid #C9A96E44;
+      border-radius: 4px;
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-img-wrap {
+      position: relative;
+      width: 100%;
+      background: #0d1b2a;
+    }
+
+    .modal-img-wrap img {
+      width: 100%;
+      height: auto;
+      max-height: 70vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .scratch-overlay {
+      position: absolute;
+      inset: 0;
+      background: #1a1008;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: opacity 0.6s ease;
+      cursor: pointer;
+    }
+
+    .scratch-overlay.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scratch-icon { font-size: 2.5rem; }
+    .scratch-text {
+      color: #C9A96E;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .modal-location {
+      font-size: 1.5rem;
+      color: #C9A96E;
+      font-weight: normal;
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-caption {
+      font-size: 0.95rem;
+      color: #c4a882;
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: #00000088;
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: #C9A96E; }
+
+    /* VISITED GRID */
+    .visited-section {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem 3rem;
+    }
+
+    .visited-section h2 {
+      color: #C9A96E;
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      font-weight: normal;
+    }
+
+    .visited-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .visited-chip {
+      background: #C9A96E22;
+      border: 1px solid #C9A96E44;
+      color: #c4a882;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+
+    .visited-chip:hover {
+      background: #C9A96E44;
+      color: #fff;
+    }
+
+    /* hint text */
+    .hint {
+      text-align: center;
+      color: #c4a88299;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Jessica's World Map</h1>
+  <p>Click a pin to scratch open a memory ✨</p>
+  <div class="counter" id="counter">16 cities · 8 countries</div>
+  <br>
+  <a class="back-link" href="index.html">← Back to Portfolio</a>
+</header>
+
+<div class="map-wrap">
+  <!-- World SVG Map with pins -->
+  <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+    <!-- Simple world map background -->
+    <rect width="1000" height="500" fill="#0d1b2a"/>
+
+    <!-- Rough continent shapes -->
+    <!-- North America -->
+    <path d="M80,80 L180,70 L220,90 L230,130 L210,160 L200,200 L170,230 L150,250 L130,240 L110,220 L90,190 L70,160 L60,130 Z" fill="#2d4a1e" opacity="0.7"/>
+    <!-- Central America -->
+    <path d="M150,250 L170,260 L165,280 L155,275 L145,265 Z" fill="#2d4a1e" opacity="0.7"/>
+    <!-- South America -->
+    <path d="M160,290 L200,280 L220,300 L230,340 L220,390 L200,420 L170,430 L150,410 L140,370 L145,330 L155,300 Z" fill="#2d4a1e" opacity="0.7"/>
+    <!-- Europe -->
+    <path d="M430,70 L490,65 L510,80 L510,110 L490,120 L470,115 L450,120 L440,110 L430,95 Z" fill="#2d4a1e" opacity="0.7"/>
+    <!-- Africa -->
+    <path d="M450,140 L500,130 L520,150 L530,200 L520,260 L500,300 L470,310 L450,290 L440,250 L435,200 L440,160 Z" fill="#2d4a1e" opacity="0.7"/>
+    <!-- Asia -->
+    <path d="M510,60 L700,50 L750,80 L760,120 L730,150 L700,160 L650,155 L600,160 L560,150 L530,130 L510,110 Z" fill="#2d4a1e" opacity="0.7"/>
+    <!-- Southeast Asia -->
+    <path d="M680,160 L720,155 L730,180 L710,195 L690,185 Z" fill="#2d4a1e" opacity="0.7"/>
+    <!-- Australia -->
+    <path d="M720,280 L790,270 L820,290 L825,330 L800,360 L760,365 L730,345 L715,315 Z" fill="#2d4a1e" opacity="0.7"/>
+    <!-- Greenland -->
+    <path d="M230,30 L280,25 L290,50 L270,65 L240,60 L225,45 Z" fill="#2d4a1e" opacity="0.5"/>
+
+    <!-- Ocean label -->
+    <text x="320" y="200" fill="#ffffff15" font-size="14" text-anchor="middle" font-style="italic">Atlantic Ocean</text>
+    <text x="620" y="250" fill="#ffffff15" font-size="14" text-anchor="middle" font-style="italic">Pacific Ocean</text>
+
+    <!-- PINS -->
+    <!-- London -->
+    <g class="pin" onclick="openModal('london')" transform="translate(462,82)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Amsterdam -->
+    <g class="pin" onclick="openModal('amsterdam')" transform="translate(468,75)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Paris -->
+    <g class="pin" onclick="openModal('paris')" transform="translate(463,88)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Rome -->
+    <g class="pin" onclick="openModal('rome')" transform="translate(478,100)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Zermatt -->
+    <g class="pin" onclick="openModal('zermatt')" transform="translate(471,92)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Germany/Bavaria -->
+    <g class="pin" onclick="openModal('germany')" transform="translate(475,84)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- New York -->
+    <g class="pin" onclick="openModal('newyork')" transform="translate(168,108)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Washington DC -->
+    <g class="pin" onclick="openModal('washingtondc')" transform="translate(170,114)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Chicago -->
+    <g class="pin" onclick="openModal('chicago')" transform="translate(158,108)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Nashville -->
+    <g class="pin" onclick="openModal('nashville')" transform="translate(160,120)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Las Vegas -->
+    <g class="pin" onclick="openModal('lasvegas')" transform="translate(115,120)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- San Francisco -->
+    <g class="pin" onclick="openModal('sanfrancisco')" transform="translate(103,118)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Seattle -->
+    <g class="pin" onclick="openModal('seattle')" transform="translate(100,100)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Anaheim -->
+    <g class="pin" onclick="openModal('anaheim')" transform="translate(110,128)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Zion -->
+    <g class="pin" onclick="openModal('zion')" transform="translate(122,118)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+    <!-- Cabo -->
+    <g class="pin" onclick="openModal('cabo')" transform="translate(128,148)">
+      <circle class="pin-pulse" cx="0" cy="0" r="6"/>
+      <circle class="pin-ring" cx="0" cy="0" r="8"/>
+      <circle class="pin-dot" cx="0" cy="0" r="5"/>
+    </g>
+
+  </svg>
+  <p class="hint">✨ Click any golden pin to open a memory</p>
+</div>
+
+<!-- VISITED CHIPS -->
+<div class="visited-section">
+  <h2>Places I've Been</h2>
+  <div class="visited-grid">
+    <span class="visited-chip" onclick="openModal('london')">📍 London, England</span>
+    <span class="visited-chip" onclick="openModal('amsterdam')">📍 Amsterdam, Netherlands</span>
+    <span class="visited-chip" onclick="openModal('paris')">📍 Paris, France</span>
+    <span class="visited-chip" onclick="openModal('rome')">📍 Rome, Italy</span>
+    <span class="visited-chip" onclick="openModal('zermatt')">📍 Zermatt, Switzerland</span>
+    <span class="visited-chip" onclick="openModal('germany')">📍 Bavaria, Germany</span>
+    <span class="visited-chip" onclick="openModal('newyork')">📍 New York City</span>
+    <span class="visited-chip" onclick="openModal('washingtondc')">📍 Washington D.C.</span>
+    <span class="visited-chip" onclick="openModal('chicago')">📍 Chicago, Illinois</span>
+    <span class="visited-chip" onclick="openModal('nashville')">📍 Nashville, Tennessee</span>
+    <span class="visited-chip" onclick="openModal('lasvegas')">📍 Las Vegas, Nevada</span>
+    <span class="visited-chip" onclick="openModal('sanfrancisco')">📍 San Francisco, California</span>
+    <span class="visited-chip" onclick="openModal('seattle')">📍 Seattle, Washington</span>
+    <span class="visited-chip" onclick="openModal('anaheim')">📍 Anaheim, California</span>
+    <span class="visited-chip" onclick="openModal('zion')">📍 Zion National Park, Utah</span>
+    <span class="visited-chip" onclick="openModal('cabo')">📍 Cabo San Lucas, Mexico</span>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div class="modal-img-wrap">
+      <img id="modalImg" src="" alt=""/>
+      <div class="scratch-overlay" id="scratchOverlay" onclick="reveal()">
+        <div class="scratch-icon">✨</div>
+        <div class="scratch-text">Tap to reveal</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-location" id="modalLocation"></div>
+      <div class="modal-caption" id="modalCaption"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const places = {
+    london: {
+      name: "London, England",
+      caption: "Spring 2024 · London, England — Big Ben approved",
+      img: "photos/london.jpeg"
+    },
+    amsterdam: {
+      name: "Amsterdam, Netherlands",
+      caption: "Spring 2024 · Amsterdam, Netherlands — came for the tulips, left with the stroopwaffels",
+      img: "photos/amsterdam.jpeg"
+    },
+    paris: {
+      name: "Paris, France",
+      caption: "Summer 2024 · Paris, France — the real golden girls",
+      img: "photos/paris.jpeg"
+    },
+    rome: {
+      name: "Rome, Italy",
+      caption: "Summer 2024 · Rome, Italy — tossed a coin, stayed forever",
+      img: "photos/rome.jpeg"
+    },
+    zermatt: {
+      name: "Zermatt, Switzerland",
+      caption: "Winter 2023 · Zermatt, Switzerland — the Matterhorn and I are on a first name basis",
+      img: "photos/zermatt.jpeg"
+    },
+    germany: {
+      name: "Bavaria, Germany",
+      caption: "Winter 2022 · Bavaria, Germany — found my castle, brought my people",
+      img: "photos/germany.jpeg"
+    },
+    newyork: {
+      name: "New York City",
+      caption: "Fall 2023 · New York City — New York can never keep me away",
+      img: "photos/newyork.jpeg"
+    },
+    washingtondc: {
+      name: "Washington D.C.",
+      caption: "Summer 2023 · Washington D.C. — the land that I love 🇺🇸",
+      img: "photos/washingtondc.jpeg"
+    },
+    chicago: {
+      name: "Chicago, Illinois",
+      caption: "Summer 2023 · Chicago, Illinois — Chi-town",
+      img: "photos/chicago.jpeg"
+    },
+    nashville: {
+      name: "Nashville, Tennessee",
+      caption: "Fall 2023 · Nashville, Tennessee — the Opry called and I answered",
+      img: "photos/nashville.jpeg"
+    },
+    lasvegas: {
+      name: "Las Vegas, Nevada",
+      caption: "Winter 2024 · Las Vegas, Nevada — what happens in Vegas ends up on the map",
+      img: "photos/lasvegas.jpeg"
+    },
+    sanfrancisco: {
+      name: "San Francisco, California",
+      caption: "Spring 2026 · San Francisco, California — golden gate, golden moment",
+      img: "photos/sanfrancisco.jpeg"
+    },
+    seattle: {
+      name: "Seattle, Washington",
+      caption: "Spring 2026 · Seattle, Washington — Pike Place = Jess's Place",
+      img: "photos/seattle.jpeg"
+    },
+    anaheim: {
+      name: "Anaheim, California",
+      caption: "Spring 2026 · Anaheim, California — the happiest place on earth did not disappoint",
+      img: "photos/anaheim.jpeg"
+    },
+    zion: {
+      name: "Zion National Park, Utah",
+      caption: "Summer 2023 · Zion National Park, Utah — nature's cathedral, no ticket required",
+      img: "photos/zion.jpeg"
+    },
+    cabo: {
+      name: "Cabo San Lucas, Mexico",
+      caption: "Spring 2026 · Cabo San Lucas, Mexico — sun, agave, and zero complaints",
+      img: "photos/cabo.jpeg"
+    }
+  };
+
+  function openModal(key) {
+    const place = places[key];
+    document.getElementById('modalImg').src = place.img;
+    document.getElementById('modalLocation').textContent = place.name;
+    document.getElementById('modalCaption').textContent = place.caption;
+    document.getElementById('scratchOverlay').classList.remove('revealed');
+    document.getElementById('modalOverlay').classList.add('active');
+  }
+
+  function reveal() {
+    document.getElementById('scratchOverlay').classList.add('revealed');
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modalOverlay')) {
+      document.getElementById('modalOverlay').classList.remove('active');
+    }
+  }
+
+  function closeModalDirect() {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModalDirect();
+  });
+</script>
+
+</body>
+</html>

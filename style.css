@@ -1,0 +1,435 @@
+/* =============================================
+   Jessica Neeleman — Portfolio Site Styles
+   Palette: Blush, Cream, Gold, Warm Brown
+   ============================================= */
+
+:root {
+  --cream: #FDF8F3;
+  --blush: #F2DDD5;
+  --blush-deep: #E8C4B8;
+  --gold: #C9A96E;
+  --gold-dark: #A8854E;
+  --brown: #5C3D2E;
+  --text-dark: #2E1C0F;
+  --text-mid: #6B4C3B;
+  --text-light: #9E7B6B;
+  --white: #FFFFFF;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Jost', sans-serif;
+  background-color: var(--cream);
+  color: var(--text-dark);
+  margin: 0;
+}
+
+/* ---- NAVBAR ---- */
+.navbar {
+  background-color: rgba(253, 248, 243, 0.97);
+  border-bottom: 1px solid var(--blush-deep);
+  padding: 1rem 0;
+}
+
+.navbar-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--brown) !important;
+  letter-spacing: 0.03em;
+}
+
+.nav-link {
+  font-family: 'Jost', sans-serif;
+  font-weight: 400;
+  color: var(--text-mid) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  margin-left: 1.5rem;
+  transition: color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--gold-dark) !important;
+}
+
+/* ---- HERO ---- */
+.hero {
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--cream) 50%, var(--blush) 100%);
+  padding-top: 80px;
+}
+
+.hero-eyebrow {
+  font-family: 'Jost', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+.hero-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 300;
+  color: var(--brown);
+  line-height: 1.1;
+  margin-bottom: 1.25rem;
+}
+
+.hero-sub {
+  font-family: 'Jost', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: var(--text-mid);
+  line-height: 1.7;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.btn-hero {
+  background-color: var(--gold);
+  color: var(--white);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.85rem 2.5rem;
+  border-radius: 0;
+  border: none;
+  transition: background-color 0.25s;
+}
+
+.btn-hero:hover {
+  background-color: var(--gold-dark);
+  color: var(--white);
+}
+
+.btn-outline-gold {
+  border: 1.5px solid var(--gold);
+  color: var(--gold-dark);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.85rem 2.5rem;
+  border-radius: 0;
+  background: transparent;
+  transition: all 0.25s;
+}
+
+.btn-outline-gold:hover {
+  background-color: var(--gold);
+  color: var(--white);
+}
+
+/* ---- SECTIONS ---- */
+.section-pad {
+  padding: 6rem 0;
+}
+
+.bg-cream {
+  background-color: var(--blush);
+}
+
+.section-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.section-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  color: var(--brown);
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+}
+
+.body-text {
+  font-size: 1rem;
+  font-weight: 300;
+  color: var(--text-mid);
+  line-height: 1.85;
+  margin-bottom: 1rem;
+}
+
+/* ---- ABOUT IMAGE PLACEHOLDER ---- */
+.about-img-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.about-img-placeholder {
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blush), var(--blush-deep));
+  border: 4px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 4rem;
+  font-weight: 600;
+  color: var(--gold-dark);
+  letter-spacing: 0.05em;
+}
+
+/* ---- STAT CARDS ---- */
+.stat-card {
+  background: var(--white);
+  border: 1px solid var(--blush-deep);
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-top: 0.2rem;
+}
+
+/* ---- SKILL CARDS ---- */
+.skill-card {
+  background: var(--white);
+  border: 1px solid var(--blush-deep);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  height: 100%;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.skill-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+}
+
+.skill-icon {
+  font-size: 2rem;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+.skill-card h5 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--brown);
+  margin-bottom: 0.75rem;
+}
+
+.skill-card p {
+  font-size: 0.88rem;
+  color: var(--text-mid);
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* ---- TIMELINE ---- */
+.timeline {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+  padding-left: 2rem;
+  border-left: 2px solid var(--blush-deep);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 2.5rem;
+  padding-left: 1.5rem;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -2.4rem;
+  top: 0.4rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--gold);
+  border: 3px solid var(--cream);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.timeline-date {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.timeline-content h5 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--brown);
+  margin: 0.25rem 0 0.1rem;
+}
+
+.timeline-company {
+  font-size: 0.82rem;
+  color: var(--text-light);
+  margin-bottom: 0.5rem;
+}
+
+.timeline-content p:last-child {
+  font-size: 0.9rem;
+  color: var(--text-mid);
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* ---- FOOTER ---- */
+.site-footer {
+  background-color: var(--brown);
+  padding: 3rem 0;
+}
+
+.footer-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--cream);
+  margin: 0;
+}
+
+.footer-sub {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--blush);
+  margin: 0.25rem 0 0;
+}
+
+.footer-links a {
+  color: var(--gold);
+  font-size: 1.3rem;
+  margin: 0 0.6rem;
+  transition: color 0.2s;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--blush-deep);
+}
+
+.footer-copy {
+  font-size: 0.72rem;
+  color: var(--text-light);
+  margin: 0;
+}
+
+/* ---- RESUME PAGE ---- */
+.page-header {
+  background: linear-gradient(160deg, var(--cream) 50%, var(--blush) 100%);
+  padding: 9rem 0 4rem;
+}
+
+.resume-container {
+  max-width: 860px;
+  padding: 3rem 1.5rem 5rem;
+}
+
+.resume-section {
+  margin-bottom: 2rem;
+}
+
+.resume-section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--brown);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--blush-deep);
+}
+
+.resume-section-title i {
+  color: var(--gold);
+}
+
+.resume-block {
+  margin-bottom: 1.75rem;
+  padding-left: 0.5rem;
+}
+
+.resume-role {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--brown);
+  margin: 0;
+}
+
+.resume-org {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin: 0.1rem 0 0.5rem;
+}
+
+.resume-date {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.resume-bullets {
+  font-size: 0.9rem;
+  color: var(--text-mid);
+  line-height: 1.8;
+  padding-left: 1.25rem;
+  margin: 0.5rem 0 0;
+}
+
+.resume-bullets li {
+  margin-bottom: 0.3rem;
+}
+
+.resume-divider {
+  border-color: var(--blush-deep);
+  margin: 2.5rem 0;
+}
+
+/* ---- SKILL PILLS ---- */
+.skill-pill-group {
+  margin-bottom: 1rem;
+}
+
+.skill-category {
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.skill-pill {
+  display: inline-block;
+  background-color: var(--blush);
+  color: var(--brown);
+  font-size: 0.78rem;
+  padding: 0.3rem 0.9rem;
+  margin: 0.2rem 0.2rem 0.2rem 0;
+  border: 1px solid var(--blush-deep);
+}
